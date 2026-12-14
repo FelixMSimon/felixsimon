@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChristBench 2026</title>
+<meta name="description" content="ChristBench: a very serious benchmark of festive image generation.">
+<style>
+  /* Everything is scoped to #cb so the page can sit inside an existing site. */
+  #cb, #cb * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  #cb {
+    --face: #c0c0c0; --hi: #ffffff; --lo: #808080; --dk: #000000;
+    --title1: #000080; --title2: #1084d0; --xred: #b3261e; --xgreen: #0b6b2f; --gold: #f4c430;
+    min-height: 100vh; position: relative; overflow: hidden;
+    background: #008080 radial-gradient(circle at 50% 120%, #0a5f5f 0%, #008080 60%);
+    font: 13px/1.45 Tahoma, Verdana, "Segoe UI", sans-serif; color: #000;
+    padding: 28px 16px 64px;
+  }
+  #cb .snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  #cb .desk { position: relative; z-index: 1; max-width: 880px; margin: 0 auto; display: grid; gap: 22px; }
+
+  /* Window chrome */
+  #cb .win { background: var(--face); border: 2px solid; border-color: var(--hi) var(--dk) var(--dk) var(--hi);
+             box-shadow: inset -1px -1px var(--lo), inset 1px 1px #dfdfdf, 4px 4px 0 rgba(0,0,0,.25); }
+  #cb .bar { display: flex; align-items: center; gap: 6px; padding: 3px 4px 3px 6px; color: #fff; font-weight: bold;
+             background: linear-gradient(90deg, var(--title1), var(--title2)); }
+  #cb .bar.xmas { background: linear-gradient(90deg, var(--xred), #e0533f 45%, var(--xgreen)); }
+  #cb .bar .t { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #cb .ctl { width: 18px; height: 16px; background: var(--face); color: #000; font: bold 11px/12px Tahoma, sans-serif;
+             text-align: center; border: 1px solid; border-color: var(--hi) var(--dk) var(--dk) var(--hi);
+             box-shadow: inset -1px -1px var(--lo); user-select: none; }
+  #cb .menu { display: flex; gap: 14px; padding: 2px 8px; border-bottom: 1px solid var(--lo); }
+  #cb .menu span::first-letter { text-decoration: underline; }
+  #cb .body { padding: 14px 16px; }
+  #cb .sunken { background: #fff; border: 2px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo);
+                box-shadow: inset 1px 1px var(--dk); padding: 12px 14px; }
+  #cb h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: .5px; }
+  #cb h1 .red { color: var(--xred); } #cb h1 .grn { color: var(--xgreen); }
+  #cb h2 { font-size: 15px; margin: 0 0 8px; }
+  #cb p { margin: 0 0 10px; }
+  #cb .small { font-size: 11px; color: #333; }
+
+  /* Buttons */
+  #cb .btn { display: inline-block; padding: 6px 16px; margin: 4px 8px 4px 0; background: var(--face); color: #000;
+             text-decoration: none; font-weight: bold; border: 2px solid; border-color: var(--hi) var(--dk) var(--dk) var(--hi);
+             box-shadow: inset -1px -1px var(--lo), inset 1px 1px #dfdfdf; cursor: pointer; }
+  #cb .btn:active { border-color: var(--dk) var(--hi) var(--hi) var(--dk); box-shadow: inset 1px 1px var(--lo); padding: 7px 15px 5px 17px; }
+  #cb .btn:focus-visible { outline: 1px dotted #000; outline-offset: -5px; }
+  #cb .btn.big { font-size: 15px; padding: 9px 22px; }
+
+  /* Task icons */
+  #cb .tasks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  #cb .task { text-align: center; }
+  #cb .task .ico { font-size: 44px; line-height: 1; margin: 6px 0; }
+  #cb .task b { display: block; }
+  #cb .task q { font-style: italic; font-size: 12px; }
+
+  /* Leaderboard */
+  #cb table { width: 100%; border-collapse: collapse; background: #fff; }
+  #cb th, #cb td { padding: 4px 8px; text-align: left; border-bottom: 1px solid #ddd; }
+  #cb th { background: var(--face); border: 1px solid; border-color: var(--hi) var(--dk) var(--dk) var(--hi); font-weight: normal; }
+  #cb td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  #cb tr.top td { background: #fff3a6; font-weight: bold; }
+  #cb .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+  #cb .gallery figure { margin: 0; background: #fff; padding: 4px; border: 1px solid var(--lo); }
+  #cb .gallery img { width: 100%; display: block; aspect-ratio: 1; object-fit: contain; }
+  #cb .gallery figcaption { font-size: 11px; text-align: center; }
+
+  /* Progress bar (countdown) */
+  #cb .prog { height: 20px; padding: 2px; display: flex; gap: 2px; }
+  #cb .prog i { width: 10px; background: var(--title1); }
+
+  /* Taskbar */
+  #cb .taskbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; height: 34px; background: var(--face);
+                 border-top: 2px solid var(--hi); display: flex; align-items: center; gap: 6px; padding: 0 4px; }
+  #cb .start { display: flex; align-items: center; gap: 5px; padding: 2px 8px; font-weight: bold; height: 26px;
+               border: 2px solid; border-color: var(--hi) var(--dk) var(--dk) var(--hi); box-shadow: inset -1px -1px var(--lo); }
+  #cb .task-btn { padding: 2px 10px; height: 26px; display: flex; align-items: center; max-width: 200px;
+                  border: 2px solid; border-color: var(--dk) var(--hi) var(--hi) var(--dk); background: #dcdcdc; font-weight: bold; }
+  #cb .tray { margin-left: auto; padding: 2px 10px; height: 26px; display: flex; align-items: center; gap: 8px;
+              border: 1px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo); }
+  #cb .blink { animation: cbblink 1.2s steps(2, start) infinite; }
+  @keyframes cbblink { to { visibility: hidden; } }
+
+  @media (max-width: 640px) {
+    #cb .tasks { grid-template-columns: 1fr; }
+    #cb h1 { font-size: 22px; }
+    #cb .task-btn { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { #cb .blink { animation: none; } }
+</style>
+</head>
+<body>
+<div id="cb">
+  <canvas class="snow" aria-hidden="true"></canvas>
+
+  <div class="desk">
+
+    <!-- Main window -->
+    <section class="win" aria-labelledby="cb-title">
+      <div class="bar xmas"><span aria-hidden="true">🎄</span><span class="t">ChristBench.exe</span>
+        <span class="ctl" aria-hidden="true">_</span><span class="ctl" aria-hidden="true">□</span><span class="ctl" aria-hidden="true">×</span></div>
+      <div class="menu small" aria-hidden="true"><span>File</span><span>Edit</span><span>Mince Pies</span><span>Help</span></div>
+      <div class="body">
+        <div class="sunken">
+          <h1 id="cb-title"><span class="red">Christ</span><span class="grn">Bench</span> 2026</h1>
+          <p><b>A very serious benchmark of festive image generation.</b></p>
+          <p>We gave several AI models the same three prompts and asked people to rate the results from
+             <b>Hate</b> to <b>Love</b>. Images are shown without model names, so nobody's loyalties get in the way.
+             Rating takes about three minutes.</p>
+          <a class="btn big" id="cb-rate" href="#" target="_blank" rel="noopener">▶ Rate the images</a>
+          <a class="btn" id="cb-paper" href="#" target="_blank" rel="noopener">📄 Read the preprint (PDF)</a>
+          <p class="small" style="margin-top:8px">Rating closes <b id="cb-close">24 December 2026</b>.
+             Results will be revealed here afterwards.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tasks -->
+    <section class="win" aria-labelledby="cb-tasks">
+      <div class="bar"><span aria-hidden="true">📁</span><span class="t" id="cb-tasks">C:\ChristBench\Tasks</span>
+        <span class="ctl" aria-hidden="true">×</span></div>
+      <div class="body">
+        <div class="tasks">
+          <div class="task"><div class="ico" aria-hidden="true">🎄</div><b>Task 1: Tree</b>
+            <q>A Christmas tree on a plain white background.</q></div>
+          <div class="task"><div class="ico" aria-hidden="true">⭐</div><b>Task 2: Nativity</b>
+            <q>The Nativity scene on a plain white background.</q></div>
+          <div class="task"><div class="ico" aria-hidden="true">🏋️</div><b>Task 3: Bench press</b>
+            <q>Baby Jesus Christ doing bench presses on a plain white background.</q></div>
+        </div>
+        <p class="small" style="margin:12px 0 0">Entrants: ChatGPT, Gemini, Grok and Claude. One prompt, one attempt, first image kept. Refusals count as results.</p>
+      </div>
+    </section>
+
+    <!-- Leaderboard -->
+    <section class="win" aria-labelledby="cb-lb">
+      <div class="bar"><span aria-hidden="true">🏆</span><span class="t" id="cb-lb">Leaderboard.xls</span>
+        <span class="ctl" aria-hidden="true">×</span></div>
+      <div class="body" id="cb-board">
+        <p><b>Results pending.</b> The leaderboard unlocks after rating closes.</p>
+        <p class="small" style="margin-bottom:4px">Time until the big reveal:</p>
+        <div class="sunken prog" id="cb-prog" role="progressbar" aria-label="Time until results"></div>
+        <p class="small" style="margin-top:6px" id="cb-count"></p>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Taskbar -->
+  <div class="taskbar" aria-hidden="true">
+    <div class="start">🎁 Start</div>
+    <div class="task-btn">🎄 ChristBench.exe</div>
+    <div class="tray"><span>🔔</span><span id="cb-clock">--:--</span></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  /* ---- Edit these three lines ------------------------------------------ */
+  var FORM_URL  = 'https://forms.gle/REPLACE-ME';  // share link printed by the form script
+  var PAPER_URL = 'christbench.pdf';               // path to the PDF on your site
+  var CLOSES    = '2026-12-24T23:59:00';           // when rating closes (local time)
+  /* ---------------------------------------------------------------------- */
+
+  var $ = function (id) { return document.getElementById(id); };
+  $('cb-rate').href = FORM_URL;
+  $('cb-paper').href = PAPER_URL;
+
+  // Taskbar clock
+  function clock() {
+    var d = new Date();
+    $('cb-clock').textContent = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  }
+  clock(); setInterval(clock, 15000);
+
+  // Countdown progress bar: fills from 1 Dec to closing time
+  var start = new Date('2026-12-01T00:00:00').getTime(), end = new Date(CLOSES).getTime();
+  function countdown() {
+    var now = Date.now(), frac = Math.min(1, Math.max(0, (now - start) / (end - start)));
+    var bar = $('cb-prog'); if (!bar) return;
+    bar.setAttribute('aria-valuenow', Math.round(frac * 100));
+    var blocks = Math.round(frac * 40), html = '';
+    for (var i = 0; i < blocks; i++) html += '<i></i>';
+    bar.innerHTML = html;
+    var left = end - now;
+    $('cb-count').textContent = left > 0
+      ? Math.floor(left / 864e5) + ' days, ' + Math.floor(left / 36e5) % 24 + ' hours. Please do not switch off your computer.'
+      : 'Rating has closed. Results are being blessed.';
+  }
+  countdown(); setInterval(countdown, 60000);
+
+  // Leaderboard: shown only when leaderboard.json exists and says "revealed": true.
+  var TASKS = [['tree', 'Tree'], ['nativity', 'Nativity'], ['bench', 'Bench press']];
+  fetch('leaderboard.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (!d || !d.revealed) return;
+      var h = '<p><b>Final standings</b> (mean rating, 1 = Hate, 5 = Love; ' + d.n_raters + ' raters).</p>' +
+              '<div class="sunken" style="padding:0"><table><thead><tr><th>#</th><th>Model</th>';
+      TASKS.forEach(function (t) { h += '<th>' + t[1] + '</th>'; });
+      h += '<th>Overall</th></tr></thead><tbody>';
+      d.rows.forEach(function (r, i) {
+        h += '<tr' + (i === 0 ? ' class="top"' : '') + '><td>' + (i === 0 ? '👑' : i + 1) + '</td><td>' + r.model + '</td>';
+        TASKS.forEach(function (t) {
+          var v = r.tasks[t[0]];
+          h += '<td class="num">' + (v === 'refused' ? '<i>refused</i>' : v == null ? '–' : v.toFixed(2)) + '</td>';
+        });
+        h += '<td class="num">' + r.overall.toFixed(2) + '</td></tr>';
+      });
+      h += '</tbody></table></div><p class="small" style="margin-top:6px">How to read: higher is better; the yellow row is the winner.</p>' +
+           '<div class="gallery">';
+      d.rows.forEach(function (r) {
+        TASKS.forEach(function (t) {
+          if (r.tasks[t[0]] === 'refused' || r.tasks[t[0]] == null) return;
+          h += '<figure><img loading="lazy" src="img/' + r.id + '_' + t[0] + '.png" alt="' + r.model + ', ' + t[1] + '">' +
+               '<figcaption>' + r.model + ' · ' + t[1] + '</figcaption></figure>';
+        });
+      });
+      $('cb-board').innerHTML = h + '</div>';
+    }).catch(function () {});
+
+  // Snow
+  var c = document.querySelector('#cb .snow'), ctx = c.getContext('2d'), flakes = [];
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size() {
+    c.width = c.offsetWidth; c.height = c.offsetHeight;
+    flakes = [];
+    for (var i = 0; i < Math.min(140, c.width / 8); i++)
+      flakes.push({ x: Math.random() * c.width, y: Math.random() * c.height, s: 1 + Math.random() * 2.5, v: .3 + Math.random() * .9 });
+  }
+  function draw() {
+    ctx.clearRect(0, 0, c.width, c.height); ctx.fillStyle = '#fff';
+    flakes.forEach(function (f) {
+      ctx.fillRect(Math.round(f.x), Math.round(f.y), Math.ceil(f.s), Math.ceil(f.s)); // square, pixel-style flakes
+      if (!still) { f.y += f.v; f.x += Math.sin(f.y / 30) * .3; if (f.y > c.height) { f.y = -4; f.x = Math.random() * c.width; } }
+    });
+    if (!still) requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', size); size(); draw();
+})();
+</script>
+</body>
+</html>
