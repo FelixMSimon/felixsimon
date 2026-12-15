@@ -31,7 +31,9 @@
              text-align: center; border: 1px solid; border-color: var(--hi) var(--dk) var(--dk) var(--hi);
              box-shadow: inset -1px -1px var(--lo); user-select: none; }
   #cb .menu { display: flex; gap: 14px; padding: 2px 8px; border-bottom: 1px solid var(--lo); }
-  #cb .menu span::first-letter { text-decoration: underline; }
+  #cb .menu span::first-letter, #cb .menu a::first-letter { text-decoration: underline; }
+  #cb .menu a, #cb .start { color: inherit; text-decoration: none; cursor: pointer; }
+  #cb .menu a:hover { background: var(--title1); color: #fff; }
   #cb .body { padding: 14px 16px; }
   #cb .sunken { background: #fff; border: 2px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo);
                 box-shadow: inset 1px 1px var(--dk); padding: 12px 14px; }
@@ -101,7 +103,7 @@
     <section class="win" aria-labelledby="cb-title">
       <div class="bar xmas"><span aria-hidden="true">🎄</span><span class="t">ChristBench.exe</span>
         <span class="ctl" aria-hidden="true">_</span><span class="ctl" aria-hidden="true">□</span><span class="ctl" aria-hidden="true">×</span></div>
-      <div class="menu small" aria-hidden="true"><span>File</span><span>Edit</span><span>Mince Pies</span><span>Help</span></div>
+      <div class="menu small"><span aria-hidden="true">File</span><span aria-hidden="true">Edit</span><a href="https://www.bbc.co.uk/food/recipes/startoppedmincepies_90618" target="_blank" rel="noopener noreferrer">Mince Pies</a><span aria-hidden="true">Help</span></div>
       <div class="body">
         <div class="sunken">
           <h1 id="cb-title"><span class="red">Christ</span><span class="grn">Bench</span> 2026</h1>
@@ -149,10 +151,10 @@
   </div>
 
   <!-- Taskbar -->
-  <div class="taskbar" aria-hidden="true">
-    <div class="start">🎁 Start</div>
-    <div class="task-btn">🎄 ChristBench.exe</div>
-    <div class="tray"><span>🔔</span><span id="cb-clock">--:--</span></div>
+  <div class="taskbar">
+    <a class="start" href="https://youtu.be/YGuFeo9ry6M?si=70XgsvRB1nI7lrxs" target="_blank" rel="noopener noreferrer">🎁 Start</a>
+    <div class="task-btn" aria-hidden="true">🎄 ChristBench.exe</div>
+    <div class="tray" aria-hidden="true"><span>🔔</span><span id="cb-clock">--:--</span></div>
   </div>
 </div>
 
