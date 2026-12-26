@@ -111,10 +111,9 @@
           <p>We gave several AI models the same three prompts and asked people to rate the results from
              <b>Hate</b> to <b>Love</b>. Images are shown without model names, so nobody's loyalties get in the way.
              Rating takes about three minutes.</p>
-          <a class="btn big" id="cb-rate" href="#" target="_blank" rel="noopener">▶ Rate the images</a>
+          <a class="btn big" id="cb-rate" href="#">🏆 See the results</a>
           <a class="btn" id="cb-paper" href="#" target="_blank" rel="noopener">📄 Read the preprint (PDF)</a>
-          <p class="small" style="margin-top:8px">Rating closes <b id="cb-close">24 December 2026</b>.
-             Results will be revealed here afterwards.</p>
+          <p class="small" style="margin-top:8px">Rating closed on <b id="cb-close">24 December 2026</b>. 27 people rated. The results are below.</p>
         </div>
       </div>
     </section>
@@ -161,7 +160,7 @@
 <script>
 (function () {
   /* ---- Edit these three lines ------------------------------------------ */
-  var FORM_URL  = 'https://docs.google.com/forms/d/e/1FAIpQLSfC8A-a6vPwuJUux6W68-VaXTVGTgnnYjBVwOQqqOb-303PGg/viewform';  // share link printed by the form script
+  var FORM_URL  = '#cb-board';  // rating closed; button now jumps to the results
   var PAPER_URL = 'christbench.pdf';               // path to the PDF on your site
   var CLOSES    = '2026-12-24T23:59:00';           // when rating closes (local time)
   /* ---------------------------------------------------------------------- */
