@@ -1,0 +1,46 @@
+{
+  "revealed": true,
+  "n_raters": 27,
+  "rows": [
+    {
+      "id": "chatgpt",
+      "model": "ChatGPT",
+      "overall": 3.0,
+      "tasks": {
+        "tree": 2.89,
+        "nativity": 2.89,
+        "bench": 3.22
+      }
+    },
+    {
+      "id": "gemini",
+      "model": "Gemini",
+      "overall": 2.95,
+      "tasks": {
+        "tree": 3.63,
+        "nativity": 2.85,
+        "bench": 2.37
+      }
+    },
+    {
+      "id": "grok",
+      "model": "Grok",
+      "overall": 2.6,
+      "tasks": {
+        "tree": 2.63,
+        "nativity": 2.78,
+        "bench": 2.41
+      }
+    },
+    {
+      "id": "claude",
+      "model": "Claude",
+      "overall": 2.43,
+      "tasks": {
+        "tree": 2.63,
+        "nativity": 2.96,
+        "bench": 1.7
+      }
+    }
+  ]
+}
